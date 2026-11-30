@@ -11,12 +11,13 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
 
     SQLALCHEMY_DATABASE_URI = URL.create(
-        drivername="postgresql+psycopg",
-        username=os.getenv("DB_USER", "academie_app"),
-        password=os.getenv("DB_PASSWORD", ""),
-        host=os.getenv("DB_HOST", "localhost"),
-        port=int(os.getenv("DB_PORT", "5432")),
-        database=os.getenv("DB_NAME", "academie_diplomatie"),
+    drivername="postgresql+psycopg",
+    username=os.getenv("DB_USER", "academie_app"),
+    password=os.getenv("DB_PASSWORD", ""),
+    host=os.getenv("DB_HOST", "localhost"),
+    port=int(os.getenv("DB_PORT", "5432")),
+    database=os.getenv("DB_NAME", "academie_diplomatie"),
+    query={"sslmode": "require"},
     ).render_as_string(hide_password=False)
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
