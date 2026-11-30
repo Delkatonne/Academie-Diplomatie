@@ -48,8 +48,10 @@ class Config:
         "pool_pre_ping": True,
         "pool_recycle": 280,
         # Sans ce délai, une base injoignable bloque le worker jusqu'au
-        # WORKER TIMEOUT de gunicorn. Ici on obtient une erreur claire en 10 s.
-        "connect_args": {"connect_timeout": 10},
+        # WORKER TIMEOUT de gunicorn. Ici on obtient une erreur claire.
+        # (modifiable avec DB_CONNECT_TIMEOUT ; Neon peut mettre quelques secondes
+        # à se réveiller quand la base est en veille).
+        "connect_args": {"connect_timeout": int(os.getenv("DB_CONNECT_TIMEOUT", "20"))},
     }
 
     # Cookies de session et "Se souvenir de moi"
