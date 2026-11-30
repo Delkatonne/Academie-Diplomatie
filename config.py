@@ -7,20 +7,50 @@ from sqlalchemy import URL
 load_dotenv()
 
 
+def _database_uri():
+    """URL de la base PostgreSQL.
+
+    Priorité à DATABASE_URL (variable standard sur Render, Neon, Supabase...).
+    Sinon, on reconstruit l'URL à partir de DB_HOST / DB_USER / etc. (usage local).
+    """
+    url = os.getenv("DATABASE_URL", "").strip()
+    if url:
+        # Render/Heroku donnent "postgres://..." ; SQLAlchemy + psycopg 3
+        # attend "postgresql+psycopg://...".
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
+
+    host = os.getenv("DB_HOST", "localhost")
+    is_local = host in ("localhost", "127.0.0.1", "::1")
+    # SSL obligatoire pour une base distante ; "prefer" en local.
+    sslmode = os.getenv("DB_SSLMODE", "prefer" if is_local else "require")
+
+    return URL.create(
+        drivername="postgresql+psycopg",
+        username=os.getenv("DB_USER", "academie_app"),
+        password=os.getenv("DB_PASSWORD", ""),
+        host=host,
+        port=int(os.getenv("DB_PORT", "5432")),
+        database=os.getenv("DB_NAME", "academie_diplomatie"),
+        query={"sslmode": sslmode},
+    ).render_as_string(hide_password=False)
+
+
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
 
-    SQLALCHEMY_DATABASE_URI = URL.create(
-    drivername="postgresql+psycopg",
-    username=os.getenv("DB_USER", "academie_app"),
-    password=os.getenv("DB_PASSWORD", ""),
-    host=os.getenv("DB_HOST", "localhost"),
-    port=int(os.getenv("DB_PORT", "5432")),
-    database=os.getenv("DB_NAME", "academie_diplomatie"),
-    query={"sslmode": "require"},
-    ).render_as_string(hide_password=False)
-
+    SQLALCHEMY_DATABASE_URI = _database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        # Teste la connexion avant usage (évite les connexions mortes).
+        "pool_pre_ping": True,
+        "pool_recycle": 280,
+        # Sans ce délai, une base injoignable bloque le worker jusqu'au
+        # WORKER TIMEOUT de gunicorn. Ici on obtient une erreur claire en 10 s.
+        "connect_args": {"connect_timeout": 10},
+    }
 
     # Cookies de session et "Se souvenir de moi"
     SESSION_COOKIE_HTTPONLY = True

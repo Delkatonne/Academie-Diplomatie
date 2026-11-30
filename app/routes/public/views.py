@@ -4,6 +4,12 @@ from app.extensions import db
 from app.models import Course
 from app.routes.public import bp
 
+@bp.route("/healthz", methods=["GET", "HEAD"])
+def healthz():
+    # Sans accès base de données : sert au contrôle de santé de Render.
+    return "ok", 200
+
+
 @bp.get("/")
 def index():
     courses = db.session.scalars(select(Course).where(Course.published.is_(True)).order_by(Course.created_at.desc()).limit(3)).all()
