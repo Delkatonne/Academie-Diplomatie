@@ -1,17 +1,17 @@
 ACADEMIE DE DIPLOMATIE — FRONTEND
 
-Les fichiers HTML de ce dossier sont des modèles Jinja rendus par Flask : ils ne s'ouvrent plus
-en double-cliquant dessus. Lancez le serveur (python run.py) puis ouvrez http://127.0.0.1:5000
-
 Contenu :
 - index.html : page d'accueil
-- formations.html : catalogue avec recherche et filtre (cartes de formation à remplacer par les vôtres)
-- connexion.html, inscription.html : formulaires reliés à Flask (validation, CSRF)
-- espace-apprenant.html : espace de l'apprenant (connexion requise)
-- admin-tableau-de-bord.html : liste des utilisateurs (rôle admin)
-- erreur.html : pages d'erreur
-- _nav_actions.html, _flash.html, _macros.html : morceaux réutilisés par les pages
-- css/style.css, js/app.js : styles et scripts
+- formations.html : catalogue avec recherche et filtre
+- connexion.html : interface de connexion
+- inscription.html : interface de création de compte
+- espace-apprenant.html : tableau de bord apprenant (maquette)
+- css/style.css : styles responsive
+- js/app.js : menu mobile, recherche/filtre et validations de démonstration
 
-Pour ajouter une formation : dans formations.html, dupliquez un bloc <article class="course-card" ...>
-et modifiez son texte, sa catégorie (data-category) et sa couleur de couverture (cover-blue, cover-green, cover-gold).
+OUVRIR
+Double-cliquer sur index.html ou ouvrir le dossier dans VS Code puis utiliser Live Server.
+
+IMPORTANT — INTEGRATION
+Cette archive contient les fichiers de présentation frontend. Les formulaires sont des interfaces de démonstration et ne créent pas encore de compte, ne connectent pas l'utilisateur et ne déclenchent aucun paiement. Ils devront être reliés aux routes Flask et à la base PostgreSQL existantes. Les cartes de formation sont des exemples visuels à remplacer par les formations réellement enregistrées dans la base.
+Le design charge Google Fonts depuis Internet ; les polices système restent utilisées si la connexion est indisponible.

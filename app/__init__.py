@@ -49,6 +49,11 @@ def create_app(config_class=Config):
     app.register_blueprint(student_bp)
     app.register_blueprint(admin_bp)
 
+    @app.context_processor
+    def inject_template_globals():
+        from datetime import datetime
+        return {"now_year": datetime.now().year}
+
     register_error_handlers(app)
 
     from app.cli import register_cli

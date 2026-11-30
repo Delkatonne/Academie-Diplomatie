@@ -1,50 +1,91 @@
-# Académie de Diplomatie
+# Académie de Diplomatie — plateforme de formation (Flask)
 
-Plateforme de formation en Relations internationales, Diplomatie et Science politique.
+Plateforme web de cours en Relations internationales, Diplomatie et Géopolitique.
 
 ## Technologies
-- Python et Flask
-- PostgreSQL avec Psycopg 3
-- Flask-SQLAlchemy et Flask-Migrate
-- Flask-Login et Flask-WTF (protection CSRF)
+- Python / Flask
+- PostgreSQL, SQLAlchemy, Flask-Migrate
+- Flask-Login pour l'authentification
+- Flask-WTF / CSRF
+- HTML, CSS et JavaScript
 
-## Installation locale
+## Fonctionnalités codées dans cette version
+### Public
+- Accueil responsive
+- Catalogue dynamique de formations publiées
+- Recherche et filtre par catégorie
+- Page détail avec programme et prix
 
-1. Créer et activer l'environnement virtuel.
-2. Installer les dépendances : `python -m pip install -r requirements.txt`
-3. Copier `.env.example` vers `.env` : `copy .env.example .env`
-4. Modifier `.env` localement avec une clé secrète et le mot de passe PostgreSQL.
-5. Appliquer les migrations : `flask db upgrade`
-6. Créer les rôles : `flask seed-roles`
-7. Créer votre compte administrateur : `flask create-admin`
-8. Lancer : `python run.py`
+### Comptes
+- Inscription et connexion
+- Hashage des mots de passe
+- Se souvenir de moi
+- Déconnexion POST protégée CSRF
 
-Ne jamais publier ou transmettre le fichier `.env`.
+### Apprenant
+- Espace personnel
+- Demande d'inscription aux formations
+- Inscription automatique aux formations gratuites
+- Inscription payante en attente de validation manuelle
+- Accès aux cours uniquement si inscription active
+- Modules et leçons
+- Leçon texte, lien vidéo/ressource
+- Marquer une leçon terminée et suivi de progression
 
-## Ce qui fonctionne
-- Inscription (rôle « apprenant » attribué automatiquement), connexion, « Se souvenir de moi », déconnexion (POST + CSRF).
-- Espace apprenant protégé (`/espace-apprenant`).
-- Tableau de bord administrateur (`/admin/`) réservé au rôle `admin` : liste des utilisateurs.
-- Pages d'erreur 400, 403, 404 et 500.
-- Mots de passe hachés, redirection `next` limitée aux chemins internes, cookies HttpOnly/SameSite.
+### Administrateur
+- Tableau de bord et liste des utilisateurs
+- Création, modification, publication et suppression de formations
+- Ajout, modification et suppression de modules
+- Ajout, modification et suppression de leçons
+- Gestion des demandes d'inscription : en attente, actif, refusé
+- Validation manuelle de l'accès après vérification du paiement
 
-## Pages et routes
-| URL | Description |
-|---|---|
-| `/` | Accueil |
-| `/formations` | Catalogue (cartes à compléter à la main dans `frontend/formations.html`) |
-| `/inscription`, `/connexion`, `/deconnexion` | Authentification |
-| `/espace-apprenant` | Espace de l'apprenant (connexion requise) |
-| `/admin/` | Administration (rôle `admin`) |
+## Installation (Windows, commandes à exécuter dans le dossier du projet)
+1. Créer un environnement : `python -m venv venv`
+2. Activer : `venv\\Scripts\\activate`
+3. Installer : `python -m pip install -r requirements.txt`
+4. Copier le modèle de variables : `copy .env.example .env`
+5. Remplir localement `SECRET_KEY` et `DB_PASSWORD` dans `.env`. Ne jamais envoyer ce fichier.
+6. Migrations : `flask db upgrade`
+7. Créer rôles : `flask seed-roles`
+8. Créer l'administrateur : `flask create-admin`
+9. Lancer le serveur : `python run.py`
+
+## Catalogue d'exemple
+Pour créer 3 formations de démonstration avec modules et leçons déjà renseignés :
+`flask seed-catalog`
+
+Cette commande est idempotente : elle n'ajoute pas de doublons si les slugs sont déjà présents.
+
+## Routes principales
+- `/` : accueil
+- `/formations` : catalogue
+- `/formations/<slug>` : détail de formation
+- `/inscription`, `/connexion`, `/deconnexion` : compte
+- `/espace-apprenant` : tableau de bord apprenant
+- `/apprendre/<slug>` : programme d'une formation (inscription active requise)
+- `/lecon/<id>` : contenu d'une leçon (inscription active requise)
+- `/admin/` : administration
+- `/admin/formations` : gestion catalogue
+- `/admin/inscriptions` : gestion des accès
 
 ## Tests
-`python -m pip install -r requirements-dev.txt` puis `python -m pytest`
-(les tests utilisent SQLite en mémoire, aucune base PostgreSQL n'est nécessaire).
+`python -m pip install -r requirements-dev.txt`
+`python -m pytest`
 
-## Pas encore réalisé
-- Modèle de formations, inscriptions aux cours et paiements (`app/routes/payments/` est vide) : les cartes du catalogue restent à saisir par vos soins.
-- Mot de passe oublié et vérification de l'adresse e-mail (nécessitent un envoi d'e-mails).
-- Limitation du nombre de tentatives de connexion (par exemple avec Flask-Limiter).
+Les tests couvrent pages publiques, inscription/connexion, catalogue, demande d'inscription gratuite/payante, protection des leçons et progression, et accès administrateur.
 
-## Production
-Mettre `FLASK_DEBUG=0` et `SESSION_COOKIE_SECURE=1` dans `.env`, et servir l'application avec un serveur WSGI (gunicorn, waitress) derrière HTTPS.
+## Limites à terminer avant une mise en production
+- Paiement en ligne Mobile Money / carte et webhook de confirmation : pas connecté; les accès payants sont validés manuellement par l'administrateur.
+- Quiz et examens en ligne.
+- Attestations / certificats.
+- Récupération du mot de passe et vérification e-mail.
+- Téléversement et téléchargement de documents privés avec contrôle d'accès (le champ lien ressource actuel est un lien externe).
+- Protection/streaming vidéo avancé.
+- Anti-bruteforce / limitation des tentatives de connexion.
+- Tests sur l'environnement Windows/PostgreSQL de l'utilisateur, revue sécurité et déploiement HTTPS.
+
+## Sécurité
+- Le `.env` est exclu de l'archive et du dépôt.
+- Ne pas partager les secrets de connexion.
+- En production : `FLASK_DEBUG=0`, `SESSION_COOKIE_SECURE=1`, HTTPS et serveur WSGI.

@@ -26,6 +26,9 @@ class User(UserMixin, db.Model):
         onupdate=db.func.now(),
     )
 
+    enrollments = db.relationship("Enrollment", back_populates="user", cascade="all, delete-orphan")
+    lesson_progress = db.relationship("LessonProgress", back_populates="user", cascade="all, delete-orphan")
+
     roles = db.relationship(
         "Role",
         secondary="user_roles",
