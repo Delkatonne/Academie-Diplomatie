@@ -51,6 +51,10 @@ class User(UserMixin, db.Model):
 @login_manager.user_loader
 def load_user(user_id):
     try:
-        return db.session.get(User, int(user_id))
+        user = db.session.get(User, int(user_id))
     except (TypeError, ValueError):
         return None
+    # Un compte suspendu est déconnecté à la requête suivante.
+    if user is not None and not user.is_active:
+        return None
+    return user

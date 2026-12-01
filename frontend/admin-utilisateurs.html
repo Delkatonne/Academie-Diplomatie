@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Utilisateurs | Administration{% endblock %}
+{% block content %}
+<main class="page-wrap admin-wrap">
+  <div class="dashboard-welcome">
+    <div>
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Utilisateurs inscrits</h1>
+      <p class="muted">{{ pagination.total }} résultat{{ 's' if pagination.total != 1 }}. Coordonnées des personnes inscrites sur la plateforme.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.users_export', q=q or None, statut=status or None, role=role or None) }}">⬇ Exporter en CSV (Excel)</a>
+  </div>
+
+  {% set active = 'users' %}{% include '_admin-nav.html' %}
+
+  <form method="get" class="filter-bar">
+    <input class="form-input" type="search" name="q" value="{{ q }}" placeholder="Rechercher un nom, un e-mail ou un numéro…">
+    <select name="statut" class="form-input">
+      <option value="">Tous les comptes</option>
+      <option value="actif" {{ 'selected' if status == 'actif' }}>Comptes actifs</option>
+      <option value="suspendu" {{ 'selected' if status == 'suspendu' }}>Comptes suspendus</option>
+    </select>
+    <select name="role" class="form-input">
+      <option value="">Tous les rôles</option>
+      <option value="apprenant" {{ 'selected' if role == 'apprenant' }}>Apprenants</option>
+      <option value="admin" {{ 'selected' if role == 'admin' }}>Administrateurs</option>
+    </select>
+    <button class="btn btn-primary">Filtrer</button>
+    {% if q or status or role %}<a class="btn btn-outline" href="{{ url_for('admin.users') }}">Réinitialiser</a>{% endif %}
+  </form>
+
+  <div class="table-scroll">
+    <table class="admin-table">
+      <thead><tr><th>Nom</th><th>E-mail</th><th>Téléphone</th><th>Inscriptions</th><th>Inscrit le</th><th>Compte</th></tr></thead>
+      <tbody>
+      {% for user in pagination.items %}
+        <tr>
+          <td><a href="{{ url_for('admin.user_detail', user_id=user.id) }}"><b>{{ user.full_name }}</b></a>
+            {% if user.has_role('admin') %}<small>Administrateur</small>{% endif %}</td>
+          <td><a href="mailto:{{ user.email }}">{{ user.email }}</a></td>
+          <td>
+            {% if user.phone %}
+              <a href="tel:{{ user.phone|replace(' ', '') }}">{{ user.phone }}</a>
+              {% set wa = user.phone|wa_digits %}
+              {% if wa %}<small><a href="https://wa.me/{{ wa }}" target="_blank" rel="noopener noreferrer">WhatsApp</a></small>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ counts.get(user.id, 0) }}</td>
+          <td>{{ user.created_at|bj }}</td>
+          <td>{% if user.is_active %}<span class="tag-status tag-active">Actif</span>{% else %}<span class="tag-status tag-rejected">Suspendu</span>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">Aucun utilisateur ne correspond à cette recherche.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+  <div class="pager">
+    {% if pagination.has_prev %}<a class="btn btn-outline" href="{{ url_for('admin.users', page=pagination.prev_num, q=q or None, statut=status or None, role=role or None) }}">← Précédent</a>{% endif %}
+    <span>Page {{ pagination.page }} / {{ pagination.pages }}</span>
+    {% if pagination.has_next %}<a class="btn btn-outline" href="{{ url_for('admin.users', page=pagination.next_num, q=q or None, statut=status or None, role=role or None) }}">Suivant →</a>{% endif %}
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

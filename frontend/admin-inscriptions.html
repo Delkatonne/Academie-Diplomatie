@@ -1,1 +1,66 @@
-{% extends 'base.html' %}{% block title %}Inscriptions | Administration{% endblock %}{% block content %}<main class="page-wrap admin-wrap"><div class="dashboard-welcome"><div><span class="eyebrow">ADMINISTRATION</span><h1>Inscriptions aux formations</h1><p class="muted">Validez l'accès après vérification des paiements manuels.</p></div><a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">← Tableau de bord</a></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>Apprenant</th><th>Formation</th><th>Demande</th><th>Statut</th><th>Modifier</th></tr></thead><tbody>{% for record in records %}<tr><td>{{ record.user.full_name }}<small>{{ record.user.email }}</small></td><td>{{ record.course.title }}</td><td>{{ record.enrolled_at.strftime('%d/%m/%Y') }}</td><td>{{ record.status }}</td><td><form method="post" action="{{ url_for('admin.enrollment_status',enrollment_id=record.id) }}" class="status-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="status"><option value="pending" {% if record.status=='pending' %}selected{% endif %}>En attente</option><option value="active" {% if record.status=='active' %}selected{% endif %}>Actif</option><option value="rejected" {% if record.status=='rejected' %}selected{% endif %}>Refusé</option></select><button class="btn btn-primary">Enregistrer</button></form></td></tr>{% else %}<tr><td colspan="5">Aucune demande d'inscription.</td></tr>{% endfor %}</tbody></table></div></main>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Inscriptions | Administration{% endblock %}
+{% block content %}
+<main class="page-wrap admin-wrap">
+  <div class="dashboard-welcome">
+    <div>
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Inscriptions aux formations</h1>
+      <p class="muted">{{ pagination.total }} résultat{{ 's' if pagination.total != 1 }}. Validez l'accès après vérification des paiements.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.enrollments_export', q=q or None, statut=status or None, formation=course_id) }}">⬇ Exporter en CSV (Excel)</a>
+  </div>
+
+  {% set active = 'enrollments' %}{% include '_admin-nav.html' %}
+
+  <form method="get" class="filter-bar">
+    <input class="form-input" type="search" name="q" value="{{ q }}" placeholder="Nom, e-mail, téléphone ou formation…">
+    <select name="statut" class="form-input">
+      <option value="">Tous les statuts</option>
+      {% for key, label in labels.items() %}<option value="{{ key }}" {{ 'selected' if status == key }}>{{ label }}</option>{% endfor %}
+    </select>
+    <select name="formation" class="form-input">
+      <option value="">Toutes les formations</option>
+      {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if course_id == c.id }}>{{ c.title }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary">Filtrer</button>
+    {% if q or status or course_id %}<a class="btn btn-outline" href="{{ url_for('admin.enrollments') }}">Réinitialiser</a>{% endif %}
+  </form>
+
+  <div class="table-scroll">
+    <table class="admin-table">
+      <thead><tr><th>Apprenant</th><th>Contact</th><th>Formation</th><th>Demande</th><th>Statut</th><th>Modifier</th></tr></thead>
+      <tbody>
+      {% for record in pagination.items %}
+        <tr>
+          <td><a href="{{ url_for('admin.user_detail', user_id=record.user.id) }}"><b>{{ record.user.full_name }}</b></a></td>
+          <td>{{ record.user.email }}<small>{{ record.user.phone or '—' }}</small></td>
+          <td>{{ record.course.title }}<small>{{ (record.course.price_cfa ~ ' FCFA') if record.course.price_cfa else 'Gratuit' }}</small></td>
+          <td>{{ record.enrolled_at|bj }}</td>
+          <td><span class="tag-status tag-{{ record.status }}">{{ labels.get(record.status, record.status) }}</span></td>
+          <td>
+            <form method="post" action="{{ url_for('admin.enrollment_status', enrollment_id=record.id, q=q or None, statut=status or None, formation=course_id, page=pagination.page) }}" class="status-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="status">
+                {% for key, label in labels.items() %}<option value="{{ key }}" {{ 'selected' if record.status == key }}>{{ label }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-primary">Enregistrer</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">Aucune inscription ne correspond.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+  <div class="pager">
+    {% if pagination.has_prev %}<a class="btn btn-outline" href="{{ url_for('admin.enrollments', page=pagination.prev_num, q=q or None, statut=status or None, formation=course_id) }}">← Précédent</a>{% endif %}
+    <span>Page {{ pagination.page }} / {{ pagination.pages }}</span>
+    {% if pagination.has_next %}<a class="btn btn-outline" href="{{ url_for('admin.enrollments', page=pagination.next_num, q=q or None, statut=status or None, formation=course_id) }}">Suivant →</a>{% endif %}
+  </div>
+  {% endif %}
+</main>
+{% endblock %}
