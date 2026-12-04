@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Contact | Académie de Diplomatie{% endblock %}
+{% block description %}Contactez l'Académie de Diplomatie : question sur une formation, inscription, paiement ou partenariat.{% endblock %}
+{% block content %}
+<main class="page-wrap">
+  <div class="page-heading">
+    <span class="eyebrow">CONTACT</span>
+    <h1>Parlons de votre projet</h1>
+    <p>Une question sur une formation, une inscription ou un paiement ? Écrivez-nous, l'équipe vous répond dès que possible.</p>
+  </div>
+
+  <div class="contact-grid">
+    <aside class="contact-info">
+      <h3>Nos coordonnées</h3>
+      {% if site.email or site.phone or site.whatsapp or site.address %}
+        <ul>
+          {% if site.email %}<li><span>✉</span><div><small>E-mail</small><a href="mailto:{{ site.email }}">{{ site.email }}</a></div></li>{% endif %}
+          {% if site.phone %}<li><span>☎</span><div><small>Téléphone</small><a href="tel:{{ site.phone|replace(' ', '') }}">{{ site.phone }}</a></div></li>{% endif %}
+          {% if site.whatsapp %}<li><span>💬</span><div><small>WhatsApp</small><a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener noreferrer">Nous écrire sur WhatsApp</a></div></li>{% endif %}
+          {% if site.address %}<li><span>📍</span><div><small>Adresse</small>{{ site.address }}</div></li>{% endif %}
+        </ul>
+      {% else %}
+        <p class="muted">Utilisez le formulaire : votre message arrive directement à l'équipe.</p>
+      {% endif %}
+      <p class="muted small">Déjà inscrit ? Retrouvez les réponses et les notifications de l'équipe dans votre <a href="{{ url_for('student.espace') }}">espace personnel</a>.</p>
+    </aside>
+
+    <section class="admin-form-card contact-form">
+      <h3>Envoyer un message</h3>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="form-two">
+          <label class="form-label">{{ form.full_name.label.text }}{{ form.full_name(class_='form-input', autocomplete='name') }}{% for e in form.full_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+          <label class="form-label">{{ form.email.label.text }}{{ form.email(class_='form-input', autocomplete='email') }}{% for e in form.email.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+        </div>
+        <div class="form-two">
+          <label class="form-label">{{ form.phone.label.text }}{{ form.phone(class_='form-input', autocomplete='tel', placeholder='+229 …') }}{% for e in form.phone.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+          <label class="form-label">{{ form.subject.label.text }}{{ form.subject(class_='form-input') }}{% for e in form.subject.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+        </div>
+        <label class="form-label">{{ form.message.label.text }}{{ form.message(class_='form-input', rows=7, maxlength=3000) }}{% for e in form.message.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+        <div class="honeypot" aria-hidden="true"><label>Ne pas remplir<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn btn-primary btn-large" type="submit">Envoyer le message</button>
+      </form>
+    </section>
+  </div>
+</main>
+{% endblock %}

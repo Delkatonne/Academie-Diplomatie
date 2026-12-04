@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Annonces | Administration{% endblock %}
+{% block content %}
+<main class="page-wrap admin-wrap">
+  <div class="dashboard-welcome">
+    <div><span class="eyebrow">ADMINISTRATION</span><h1>Envoyer une notification</h1><p class="muted">Le message apparaît dans l'espace personnel des destinataires (icône 🔔).</p></div>
+  </div>
+  {% set active = 'announcements' %}{% include '_admin-nav.html' %}
+
+  <section class="admin-form-card">
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="form-two">
+        <label class="form-label">{{ form.audience.label.text }}{{ form.audience(class_='form-input') }}{% for e in form.audience.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+        <label class="form-label">{{ form.kind.label.text }}{{ form.kind(class_='form-input') }}</label>
+      </div>
+      <label class="form-label">{{ form.title.label.text }}{{ form.title(class_='form-input', maxlength=150) }}{% for e in form.title.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+      <label class="form-label">{{ form.message.label.text }}{{ form.message(class_='form-input', rows=5, maxlength=2000) }}{% for e in form.message.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+      <label class="form-label">{{ form.link.label.text }}{{ form.link(class_='form-input', placeholder='/formations') }}<small class="muted">Page du site ouverte au clic, par exemple /formations ou /espace-apprenant.</small>{% for e in form.link.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+      <button class="btn btn-primary" type="submit" onclick="return confirm('Envoyer cette notification ?');">Envoyer</button>
+    </form>
+  </section>
+  <p class="muted small">Pour écrire à une seule personne, ouvrez sa fiche dans <a href="{{ url_for('admin.users') }}">Utilisateurs</a>.</p>
+</main>
+{% endblock %}

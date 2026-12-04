@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Messages | Administration{% endblock %}
+{% block content %}
+<main class="page-wrap admin-wrap">
+  <div class="dashboard-welcome">
+    <div><span class="eyebrow">ADMINISTRATION</span><h1>Messages reçus</h1><p class="muted">{{ pagination.total }} message{{ 's' if pagination.total != 1 }} envoyé{{ 's' if pagination.total != 1 }} depuis la page Contact.</p></div>
+  </div>
+  {% set active = 'messages' %}{% include '_admin-nav.html' %}
+
+  <form method="get" class="filter-bar">
+    <input class="form-input" type="search" name="q" value="{{ q }}" placeholder="Rechercher un nom, un e-mail, un sujet ou un mot du message…">
+    <select name="statut" class="form-input">
+      <option value="">Tous les statuts</option>
+      {% for key, label in labels.items() %}<option value="{{ key }}" {{ 'selected' if status == key }}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary">Filtrer</button>
+    {% if q or status %}<a class="btn btn-outline" href="{{ url_for('admin.messages') }}">Réinitialiser</a>{% endif %}
+  </form>
+
+  <div class="table-scroll">
+    <table class="admin-table">
+      <thead><tr><th>Expéditeur</th><th>Sujet</th><th>Reçu le</th><th>Statut</th></tr></thead>
+      <tbody>
+      {% for m in pagination.items %}
+        <tr class="{{ 'row-new' if m.status == 'new' }}">
+          <td><a href="{{ url_for('admin.message_detail', message_id=m.id) }}"><b>{{ m.full_name }}</b></a><small>{{ m.email }}{% if m.phone %} · {{ m.phone }}{% endif %}</small></td>
+          <td>{{ m.subject }}<small>{{ m.message|truncate(90) }}</small></td>
+          <td>{{ m.created_at|bj }}</td>
+          <td><span class="tag-status {{ {'new':'tag-pending','read':'tag-read','done':'tag-active'}[m.status] }}">{{ labels[m.status] }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">Aucun message.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+  <div class="pager">
+    {% if pagination.has_prev %}<a class="btn btn-outline" href="{{ url_for('admin.messages', page=pagination.prev_num, q=q or None, statut=status or None) }}">← Précédent</a>{% endif %}
+    <span>Page {{ pagination.page }} / {{ pagination.pages }}</span>
+    {% if pagination.has_next %}<a class="btn btn-outline" href="{{ url_for('admin.messages', page=pagination.next_num, q=q or None, statut=status or None) }}">Suivant →</a>{% endif %}
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

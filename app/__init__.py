@@ -51,8 +51,37 @@ def create_app(config_class=Config):
 
     @app.context_processor
     def inject_template_globals():
+        import re
         from datetime import datetime
-        return {"now_year": datetime.now().year}
+
+        from flask_login import current_user
+        from sqlalchemy import func, select
+
+        from app.models import ContactMessage, Notification
+
+        whatsapp = re.sub(r"\D", "", app.config.get("CONTACT_WHATSAPP", ""))
+        data = {
+            "now_year": datetime.now().year,
+            "site": {
+                "email": app.config.get("CONTACT_EMAIL", ""),
+                "phone": app.config.get("CONTACT_PHONE", ""),
+                "whatsapp": whatsapp,
+                "address": app.config.get("CONTACT_ADDRESS", ""),
+            },
+            "unread_notifications": 0,
+            "admin_new_messages": 0,
+        }
+        if current_user.is_authenticated:
+            data["unread_notifications"] = db.session.scalar(
+                select(func.count(Notification.id)).where(
+                    Notification.user_id == current_user.id, Notification.read_at.is_(None)
+                )
+            ) or 0
+            if current_user.has_role("admin"):
+                data["admin_new_messages"] = db.session.scalar(
+                    select(func.count(ContactMessage.id)).where(ContactMessage.status == "new")
+                ) or 0
+        return data
 
     register_error_handlers(app)
 

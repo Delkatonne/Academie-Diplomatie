@@ -1,0 +1,6 @@
+{% set ep = request.endpoint or '' %}
+<nav class="admin-nav" aria-label="Mon espace">
+  <a href="{{ url_for('student.espace') }}" class="{{ 'active' if ep == 'student.espace' }}">Mes formations</a>
+  <a href="{{ url_for('student.notifications') }}" class="{{ 'active' if ep == 'student.notifications' }}">Notifications{% if unread_notifications %} <span class="badge">{{ unread_notifications }}</span>{% endif %}</a>
+  <a href="{{ url_for('student.profile') }}" class="{{ 'active' if ep == 'student.profile' }}">Mon profil</a>
+</nav>

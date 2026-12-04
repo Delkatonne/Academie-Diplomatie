@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}À propos | Académie de Diplomatie{% endblock %}
+{% block description %}Découvrez la mission et le fonctionnement de l'Académie de Diplomatie : des formations en ligne en relations internationales, diplomatie et géopolitique.{% endblock %}
+{% block content %}
+<main>
+  <section class="page-hero">
+    <span class="eyebrow">À PROPOS</span>
+    <h1>Comprendre le monde pour mieux y agir.</h1>
+    <p>L'Académie de Diplomatie propose des formations en ligne en relations internationales, diplomatie, géopolitique, science politique et négociation, accessibles à votre rythme.</p>
+  </section>
+
+  <section class="section">
+    <div class="about-split">
+      <div>
+        <span class="eyebrow">NOTRE MISSION</span>
+        <h2>Rendre les relations internationales accessibles</h2>
+        <p>Les enjeux internationaux influencent notre quotidien : économie, sécurité, environnement, migrations, coopération. Notre mission est de donner à chacun des repères solides pour les comprendre, les analyser et en débattre avec méthode.</p>
+        <p>Nos formations sont organisées en modules et en leçons claires, pour avancer pas à pas et revenir sur un sujet quand vous en avez besoin.</p>
+      </div>
+      <div class="about-panel">
+        <h3>Pour qui ?</h3>
+        <ul>
+          <li>Étudiants en relations internationales, droit, science politique</li>
+          <li>Professionnels qui travaillent avec des partenaires étrangers</li>
+          <li>Toute personne curieuse de comprendre l'actualité mondiale</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="section-heading"><span class="eyebrow">COMMENT ÇA MARCHE</span><h2>Trois étapes pour commencer</h2></div>
+    <div class="feature-grid">
+      <article class="feature"><div class="feature-icon">1</div><h3>Créez votre compte</h3><p>Inscrivez-vous gratuitement pour accéder à votre espace personnel et à vos notifications.</p></article>
+      <article class="feature"><div class="feature-icon">2</div><h3>Choisissez une formation</h3><p>Parcourez le catalogue. Certaines formations sont gratuites ; pour les autres, l'accès est activé après validation du paiement.</p></article>
+      <article class="feature"><div class="feature-icon">3</div><h3>Apprenez à votre rythme</h3><p>Suivez les leçons, marquez-les comme terminées et retrouvez votre progression à tout moment.</p></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading"><span class="eyebrow">NOS ENGAGEMENTS</span><h2>Ce que vous trouverez à l'Académie</h2></div>
+    <div class="feature-grid">
+      <article class="feature"><div class="feature-icon">01</div><h3>Des contenus structurés</h3><p>Des parcours organisés par thématique, avec des modules et des leçons faciles à suivre.</p></article>
+      <article class="feature"><div class="feature-icon">02</div><h3>Un suivi personnel</h3><p>Votre espace conserve vos formations, votre progression et les messages de l'équipe.</p></article>
+      <article class="feature"><div class="feature-icon">03</div><h3>Une équipe à l'écoute</h3><p>Une question, un problème d'accès ou un projet de partenariat ? Écrivez-nous depuis la page Contact.</p></article>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div><span class="eyebrow light">ENVIE DE COMMENCER ?</span><h2>Découvrez nos formations</h2><p>Ou posez-nous directement vos questions.</p></div>
+    <div class="cta-actions"><a class="btn btn-light btn-large" href="{{ url_for('public.formations') }}">Voir les formations →</a><a class="btn btn-outline-light btn-large" href="{{ url_for('public.contact') }}">Nous contacter</a></div>
+  </section>
+</main>
+{% endblock %}

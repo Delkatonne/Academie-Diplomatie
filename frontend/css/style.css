@@ -32,3 +32,56 @@
 .small-link{font-size:13px;font-weight:700;color:var(--teal)}
 @media(max-width:850px){.stat-grid{grid-template-columns:1fr 1fr}.admin-two{grid-template-columns:1fr}.info-list{grid-template-columns:1fr}}
 @media(max-width:560px){.stat-grid{grid-template-columns:1fr}}
+
+/* ---- Pages publiques : À propos, Contact, notifications, profil ---- */
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:20px;background:#d64545;color:#fff;font:800 10px/1 Manrope,sans-serif;vertical-align:middle}
+.admin-nav a.active .badge{background:#fff;color:var(--teal)}
+.bell{position:relative;display:inline-flex;align-items:center;font-size:19px;padding:4px 6px;text-decoration:none}
+.bell .badge{position:absolute;top:-4px;right:-6px;margin:0}
+.nav-actions{align-items:center;gap:12px}
+.page-hero{padding:70px 8% 50px;text-align:center;background:linear-gradient(180deg,#f2f8f8,#fff)}
+.page-hero h1{font:800 clamp(32px,5vw,50px)/1.15 Manrope,sans-serif;color:var(--navy);margin:14px auto;max-width:760px;letter-spacing:-1px}
+.page-hero p{max-width:680px;margin:0 auto;color:#5c6c7a;font-size:17px;line-height:1.7}
+.about-split{display:grid;grid-template-columns:3fr 2fr;gap:40px;align-items:start;max-width:1100px;margin:0 auto}
+.about-split h2{font:800 30px/1.25 Manrope,sans-serif;color:var(--navy);margin:12px 0}
+.about-split p{color:#506070;line-height:1.8}
+.about-panel{background:#f7f9fb;border:1px solid var(--line);border-radius:14px;padding:26px}
+.about-panel h3{margin:0 0 12px;font:700 18px Manrope,sans-serif;color:var(--navy)}
+.about-panel ul{margin:0;padding-left:20px;color:#506070;line-height:1.9;font-size:14px}
+.cta-actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn-outline-light{border-color:#ffffff80;color:#fff;background:transparent}
+.btn-outline-light:hover{background:#ffffff1f}
+.contact-grid{display:grid;grid-template-columns:2fr 3fr;gap:28px;align-items:start;margin-top:10px}
+.contact-info{background:#f7f9fb;border:1px solid var(--line);border-radius:14px;padding:26px}
+.contact-info h3{margin:0 0 14px;font:700 18px Manrope,sans-serif;color:var(--navy)}
+.contact-info ul{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:16px}
+.contact-info li{display:flex;gap:13px;align-items:flex-start}
+.contact-info li>span{font-size:18px}
+.contact-info small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
+.contact-info a{color:var(--teal);font-weight:700}
+.small{font-size:12px}
+.honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.notif-list{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.notif{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:12px;transition:.2s}
+.notif:hover{border-color:var(--teal)}
+.notif b{color:var(--navy);font-size:14px}
+.notif p{margin:5px 0;color:#506070;font-size:13px;line-height:1.6}
+.notif small{color:var(--muted);font-size:11px}
+.notif-dot{flex:0 0 10px;height:10px;margin-top:6px;border-radius:50%;background:#d5dde4}
+.notif-unread{background:#f2f8f8;border-color:#bfe0dd}
+.notif-unread .notif-dot{background:var(--teal)}
+.notif-warning.notif-unread .notif-dot{background:var(--gold)}
+.notif-success.notif-unread .notif-dot{background:#2e9d5b}
+.row-new td{background:#fffaf0}
+.tag-read{background:#eef1f4;color:#55636f}
+.message-body{white-space:pre-wrap;line-height:1.8;color:#2c3d4c;margin:0 0 18px}
+.info-list.one{grid-template-columns:1fr}
+.status-form.stacked{margin:16px 0}
+.profile-grid{align-items:start}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+.footer-col{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.footer-col b{color:var(--navy);margin-bottom:4px}
+.footer-col a{color:#607080}
+.footer-col a:hover{color:var(--teal)}
+.stat-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media(max-width:850px){.about-split,.contact-grid,.footer-grid{grid-template-columns:1fr}.page-hero{padding:45px 6% 35px}}

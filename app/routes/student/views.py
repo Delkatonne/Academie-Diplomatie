@@ -1,10 +1,12 @@
 from datetime import datetime, timezone
-from flask import flash, redirect, render_template, url_for, abort
+from flask import flash, redirect, render_template, url_for, abort, request
 from flask_login import login_required, current_user
 from sqlalchemy import select, func
 from app.extensions import db
-from app.models import Course, Enrollment, Lesson, LessonProgress
+from app.models import Course, Enrollment, Lesson, LessonProgress, Notification
 from app.routes.student import bp
+from app.routes.student.forms import ProfileForm, PasswordForm
+from app.services.notifications import notify, notify_admins
 
 @bp.get("/espace-apprenant")
 @login_required
@@ -15,7 +17,8 @@ def espace():
         lessons = [lesson for module in enrollment.course.modules for lesson in module.lessons]
         done = db.session.scalar(select(func.count(LessonProgress.id)).where(LessonProgress.user_id == current_user.id, LessonProgress.lesson_id.in_([l.id for l in lessons]), LessonProgress.completed.is_(True))) if lessons else 0
         stats[enrollment.course_id] = (done or 0, len(lessons))
-    return render_template("espace-apprenant.html", enrollments=enrollments, stats=stats)
+    recent_notifications = db.session.scalars(select(Notification).where(Notification.user_id == current_user.id).order_by(Notification.created_at.desc(), Notification.id.desc()).limit(5)).all()
+    return render_template("espace-apprenant.html", enrollments=enrollments, stats=stats, recent_notifications=recent_notifications)
 
 
 @bp.post("/formations/<int:course_id>/demande-inscription")
@@ -30,7 +33,13 @@ def request_enrollment(course_id):
     status = "active" if course.price_cfa == 0 else "pending"
     enrollment = Enrollment(user_id=current_user.id, course_id=course.id, status=status)
     if status == "active": enrollment.activated_at = datetime.now(timezone.utc)
-    db.session.add(enrollment); db.session.commit()
+    db.session.add(enrollment); db.session.flush()
+    if status == "active":
+        notify(current_user, "Inscription confirmée", f"Vous avez accès à « {course.title} ».", link=url_for("student.learn_course", slug=course.slug), kind="success")
+    else:
+        notify(current_user, "Demande d'inscription reçue", f"Votre demande pour « {course.title} » est en attente. L'accès sera activé après validation du paiement.", link=url_for("student.espace"), kind="info")
+        notify_admins("Nouvelle demande d'inscription", f"{current_user.full_name} → {course.title}", link=url_for("admin.enrollments", statut="pending"), kind="warning")
+    db.session.commit()
     flash("Inscription confirmée !" if status == "active" else "Votre demande est enregistrée. L'accès sera activé après validation du paiement.", "success" if status == "active" else "info")
     return redirect(url_for("student.espace"))
 
@@ -79,3 +88,72 @@ def complete_lesson(lesson_id):
     db.session.commit()
     flash("Leçon marquée comme terminée.", "success")
     return redirect(url_for("student.lesson_detail", lesson_id=lesson.id))
+
+
+# ---------------------------------------------------------------------------
+# Notifications
+# ---------------------------------------------------------------------------
+@bp.get("/notifications")
+@login_required
+def notifications():
+    page = request.args.get("page", 1, type=int)
+    stmt = select(Notification).where(Notification.user_id == current_user.id).order_by(Notification.created_at.desc(), Notification.id.desc())
+    pagination = db.paginate(stmt, page=page, per_page=20, error_out=False)
+    return render_template("notifications.html", pagination=pagination)
+
+
+@bp.get("/notifications/<int:notification_id>/ouvrir")
+@login_required
+def notification_open(notification_id):
+    item = db.session.get(Notification, notification_id)
+    if not item or item.user_id != current_user.id: abort(404)
+    if item.read_at is None:
+        item.read_at = datetime.now(timezone.utc)
+        db.session.commit()
+    return redirect(item.link or url_for("student.notifications"))
+
+
+@bp.post("/notifications/tout-lire")
+@login_required
+def notifications_read_all():
+    now = datetime.now(timezone.utc)
+    for item in db.session.scalars(select(Notification).where(Notification.user_id == current_user.id, Notification.read_at.is_(None))).all():
+        item.read_at = now
+    db.session.commit()
+    flash("Toutes les notifications sont marquées comme lues.", "success")
+    return redirect(url_for("student.notifications"))
+
+
+# ---------------------------------------------------------------------------
+# Profil
+# ---------------------------------------------------------------------------
+@bp.get("/mon-profil")
+@login_required
+def profile():
+    return render_template("mon-profil.html", profile_form=ProfileForm(obj=current_user), password_form=PasswordForm())
+
+
+@bp.post("/mon-profil")
+@login_required
+def profile_update():
+    form = ProfileForm()
+    if form.validate_on_submit():
+        current_user.full_name = form.full_name.data
+        current_user.phone = form.phone.data or None
+        db.session.commit()
+        flash("Vos informations ont été mises à jour.", "success")
+        return redirect(url_for("student.profile"))
+    return render_template("mon-profil.html", profile_form=form, password_form=PasswordForm()), 400
+
+
+@bp.post("/mon-profil/mot-de-passe")
+@login_required
+def password_update():
+    form = PasswordForm()
+    if form.validate_on_submit():
+        current_user.set_password(form.new_password.data)
+        notify(current_user, "Mot de passe modifié", "Votre mot de passe vient d'être changé. Si ce n'est pas vous, contactez-nous immédiatement.", link=url_for("public.contact"), kind="warning")
+        db.session.commit()
+        flash("Votre mot de passe a été modifié.", "success")
+        return redirect(url_for("student.profile"))
+    return render_template("mon-profil.html", profile_form=ProfileForm(obj=current_user), password_form=form), 400

@@ -17,6 +17,7 @@
     <a class="stat-card" href="{{ url_for('admin.users') }}"><strong>{{ stats.users }}</strong><span>Comptes utilisateurs</span><small>dont {{ stats.students }} apprenants</small></a>
     <a class="stat-card" href="{{ url_for('admin.users') }}"><strong>{{ stats.new_7 }}</strong><span>Nouveaux (7 jours)</span><small>{{ stats.new_30 }} sur 30 jours</small></a>
     <a class="stat-card {{ 'stat-alert' if stats.pending }}" href="{{ url_for('admin.enrollments', statut='pending') }}"><strong>{{ stats.pending }}</strong><span>Demandes à traiter</span><small>{{ stats.active }} actives · {{ stats.rejected }} refusées</small></a>
+    <a class="stat-card {{ 'stat-alert' if stats.messages_new }}" href="{{ url_for('admin.messages', statut='new') }}"><strong>{{ stats.messages_new }}</strong><span>Nouveaux messages</span><small>{{ stats.messages_total }} au total</small></a>
     <a class="stat-card" href="{{ url_for('admin.courses') }}"><strong>{{ stats.published }} / {{ stats.courses }}</strong><span>Formations publiées</span><small>publiées / total</small></a>
   </div>
 
@@ -58,6 +59,28 @@
       </div>
     </section>
   </div>
+
+  <section class="section compact">
+    <div class="section-heading left"><h2>Derniers messages</h2></div>
+    <div class="table-scroll">
+      <table class="admin-table">
+        <thead><tr><th>Expéditeur</th><th>Sujet</th><th>Reçu le</th><th>Statut</th></tr></thead>
+        <tbody>
+        {% for m in recent_messages %}
+          <tr class="{{ 'row-new' if m.status == 'new' }}">
+            <td><a href="{{ url_for('admin.message_detail', message_id=m.id) }}">{{ m.full_name }}</a><small>{{ m.email }}</small></td>
+            <td>{{ m.subject }}</td>
+            <td>{{ m.created_at|bj }}</td>
+            <td>{{ {'new':'Nouveau','read':'Lu','done':'Traité'}[m.status] }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">Aucun message reçu pour le moment.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p><a class="small-link" href="{{ url_for('admin.messages') }}">Voir tous les messages →</a></p>
+  </section>
 
   <section class="section compact">
     <div class="section-heading left"><h2>Derniers inscrits</h2></div>

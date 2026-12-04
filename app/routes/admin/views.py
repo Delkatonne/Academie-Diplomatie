@@ -4,9 +4,10 @@ from flask import render_template, redirect, url_for, flash, abort, request, Res
 from flask_login import current_user
 from sqlalchemy import func, or_, select
 from app.extensions import db
-from app.models import User, Role, Course, CourseModule, Lesson, Enrollment, LessonProgress
+from app.models import User, Role, Course, CourseModule, Lesson, Enrollment, LessonProgress, ContactMessage
 from app.routes.admin import bp
 from app.routes.admin.forms import CourseForm, ModuleForm, LessonForm, EnrollmentStatusForm
+from app.services.notifications import notify
 from app.services.roles import ROLE_ADMIN, ROLE_STUDENT
 from app.services.security import roles_required
 
@@ -126,7 +127,10 @@ def dashboard():
         "pending": _count(select(func.count(Enrollment.id)).where(Enrollment.status == "pending")),
         "active": _count(select(func.count(Enrollment.id)).where(Enrollment.status == "active")),
         "rejected": _count(select(func.count(Enrollment.id)).where(Enrollment.status == "rejected")),
+        "messages_new": _count(select(func.count(ContactMessage.id)).where(ContactMessage.status == "new")),
+        "messages_total": _count(select(func.count(ContactMessage.id))),
     }
+    recent_messages = db.session.scalars(select(ContactMessage).order_by(ContactMessage.created_at.desc(), ContactMessage.id.desc()).limit(5)).all()
     users = db.session.scalars(select(User).order_by(User.created_at.desc()).limit(10)).all()
     pending_list = db.session.scalars(
         select(Enrollment).where(Enrollment.status == "pending").order_by(Enrollment.enrolled_at.desc()).limit(10)
@@ -138,7 +142,7 @@ def dashboard():
         .order_by(func.count(Enrollment.id).desc())
         .limit(5)
     ).all()
-    return render_template("admin-tableau-de-bord.html", stats=stats, users=users, pending_list=pending_list, top_courses=top_courses)
+    return render_template("admin-tableau-de-bord.html", stats=stats, users=users, pending_list=pending_list, top_courses=top_courses, recent_messages=recent_messages)
 
 
 # ---------------------------------------------------------------------------
@@ -332,8 +336,14 @@ def enrollment_status(enrollment_id):
     if not record: abort(404)
     form=EnrollmentStatusForm()
     if form.validate_on_submit():
+        previous=record.status
         record.status=form.status.data
         record.activated_at=datetime.now(timezone.utc) if record.status == "active" else None
+        if record.status != previous:
+            if record.status == "active":
+                notify(record.user_id, "Accès activé", f"Votre accès à « {record.course.title} » est activé. Bon apprentissage !", link=url_for("student.learn_course", slug=record.course.slug), kind="success")
+            elif record.status == "rejected":
+                notify(record.user_id, "Demande non validée", f"Votre demande pour « {record.course.title} » n'a pas été validée. Contactez-nous pour en savoir plus.", link=url_for("public.contact"), kind="warning")
         db.session.commit(); flash("Statut d'inscription mis à jour.", "success")
     else: flash("Statut invalide.", "warning")
     return redirect(url_for("admin.enrollments", **{k: v for k, v in request.args.items() if k in ("q", "statut", "formation", "page")}))

@@ -63,5 +63,12 @@ class Config:
     REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
     REMEMBER_COOKIE_DURATION = timedelta(days=30)
 
+    # Coordonnées affichées sur la page Contact et dans le pied de page.
+    # Renseignez-les dans les variables d'environnement ; celles qui sont vides ne s'affichent pas.
+    CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "").strip()
+    CONTACT_PHONE = os.getenv("CONTACT_PHONE", "").strip()
+    CONTACT_WHATSAPP = os.getenv("CONTACT_WHATSAPP", "").strip()  # format international : +229...
+    CONTACT_ADDRESS = os.getenv("CONTACT_ADDRESS", "").strip()
+
     # Le jeton CSRF expire avec la session (évite les erreurs sur une page restée ouverte)
     WTF_CSRF_TIME_LIMIT = None

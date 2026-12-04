@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Mon profil | Académie de Diplomatie{% endblock %}
+{% block content %}
+<main class="page-wrap">
+  <div class="dashboard-welcome">
+    <div><span class="eyebrow">ESPACE PERSONNEL</span><h1>Mon profil</h1><p class="muted">Gérez vos informations et votre mot de passe.</p></div>
+  </div>
+  {% include '_account-nav.html' %}
+  <div class="admin-two profile-grid">
+    <section class="admin-form-card">
+      <h3>Mes informations</h3>
+      <form method="post" action="{{ url_for('student.profile_update') }}" novalidate>
+        {{ profile_form.hidden_tag() }}
+        <label class="form-label">E-mail<input class="form-input" type="email" value="{{ current_user.email }}" disabled></label>
+        <p class="muted small">Pour changer d'adresse e-mail, <a href="{{ url_for('public.contact') }}">contactez-nous</a>.</p>
+        <label class="form-label">{{ profile_form.full_name.label.text }}{{ profile_form.full_name(class_='form-input') }}{% for e in profile_form.full_name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+        <label class="form-label">{{ profile_form.phone.label.text }}{{ profile_form.phone(class_='form-input', placeholder='+229 …') }}{% for e in profile_form.phone.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+        <button class="btn btn-primary" type="submit">Enregistrer</button>
+      </form>
+    </section>
+    <section class="admin-form-card">
+      <h3>Changer mon mot de passe</h3>
+      <form method="post" action="{{ url_for('student.password_update') }}" novalidate>
+        {{ password_form.hidden_tag() }}
+        {% for f in [password_form.current_password, password_form.new_password, password_form.new_password_confirm] %}
+          <label class="form-label">{{ f.label.text }}{{ f(class_='form-input', autocomplete='new-password' if f.name != 'current_password' else 'current-password') }}{% for e in f.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</label>
+        {% endfor %}
+        <button class="btn btn-primary" type="submit">Modifier le mot de passe</button>
+      </form>
+    </section>
+  </div>
+</main>
+{% endblock %}

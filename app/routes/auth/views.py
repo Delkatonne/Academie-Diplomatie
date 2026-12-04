@@ -7,6 +7,7 @@ from app.extensions import db
 from app.models import User
 from app.routes.auth import bp
 from app.routes.auth.forms import LoginForm, RegisterForm
+from app.services.notifications import notify
 from app.services.roles import ROLE_STUDENT, get_or_create_role
 
 
@@ -47,6 +48,8 @@ def register():
             ]
             return render_template("inscription.html", form=form), 409
 
+        notify(user, "Bienvenue à l'Académie !", "Votre compte est créé. Parcourez le catalogue et inscrivez-vous à votre première formation.", link=url_for("public.formations"), kind="success")
+        db.session.commit()
         login_user(user)
         flash("Votre compte a été créé. Bienvenue à l'Académie !", "success")
         return redirect(url_for("student.espace"))

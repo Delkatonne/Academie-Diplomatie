@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ message.subject }} | Administration{% endblock %}
+{% block content %}
+<main class="page-wrap admin-wrap">
+  <div class="dashboard-welcome">
+    <div><span class="eyebrow">MESSAGE REÇU</span><h1>{{ message.subject }}</h1></div>
+    <a class="btn btn-outline" href="{{ url_for('admin.messages') }}">← Tous les messages</a>
+  </div>
+  {% set active = 'messages' %}{% include '_admin-nav.html' %}
+
+  <div class="admin-two">
+    <section class="admin-form-card">
+      <h3>Message</h3>
+      <p class="message-body">{{ message.message }}</p>
+      <p class="muted small">Reçu le {{ message.created_at|bj }}{% if message.handled_at %} · traité le {{ message.handled_at|bj }}{% endif %}</p>
+    </section>
+
+    <section class="admin-form-card">
+      <h3>Expéditeur</h3>
+      <dl class="info-list one">
+        <div><dt>Nom</dt><dd>{{ message.full_name }}</dd></div>
+        <div><dt>E-mail</dt><dd><a href="mailto:{{ message.email }}?subject={{ ('Re: ' ~ message.subject)|urlencode }}">{{ message.email }}</a></dd></div>
+        <div><dt>Téléphone</dt><dd>
+          {% if message.phone %}<a href="tel:{{ message.phone|replace(' ', '') }}">{{ message.phone }}</a>
+            {% set wa = message.phone|wa_digits %}{% if wa %} · <a href="https://wa.me/{{ wa }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>{% endif %}
+          {% else %}Non renseigné{% endif %}</dd></div>
+        {% if message.user %}<div><dt>Compte</dt><dd><a href="{{ url_for('admin.user_detail', user_id=message.user.id) }}">Voir la fiche de {{ message.user.full_name }}</a></dd></div>{% endif %}
+      </dl>
+      <a class="btn btn-primary" href="mailto:{{ message.email }}?subject={{ ('Re: ' ~ message.subject)|urlencode }}">Répondre par e-mail</a>
+
+      <form method="post" action="{{ url_for('admin.message_status', message_id=message.id) }}" class="status-form stacked">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="status">{% for key, label in labels.items() %}<option value="{{ key }}" {{ 'selected' if message.status == key }}>{{ label }}</option>{% endfor %}</select>
+        <button class="btn btn-outline">Changer le statut</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.message_delete', message_id=message.id) }}" onsubmit="return confirm('Supprimer définitivement ce message ?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="text-danger">Supprimer ce message</button>
+      </form>
+    </section>
+  </div>
+</main>
+{% endblock %}
