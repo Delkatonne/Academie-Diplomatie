@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Mot de passe oublié | Académie de Diplomatie{% endblock %}
+{% block content %}<main class="auth-page"><div class="auth-layout"><section class="auth-aside"><span class="eyebrow light">COMPTE</span><h1>Un oubli, ça arrive.</h1><p>Saisissez l'adresse e-mail de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe.</p></section>
+<section class="auth-panel"><a class="back-link" href="{{ url_for('auth.login') }}">← Retour à la connexion</a><h2>Mot de passe oublié</h2><p class="muted">Le lien reçu par e-mail est valable pour une durée limitée.</p>
+<form method="post" novalidate>{{ form.hidden_tag() }}<label>{{ form.email.label }}{{ form.email(placeholder='vous@exemple.com', autocomplete='email') }}{% for error in form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label><button class="btn btn-primary btn-block" type="submit">Envoyer le lien</button></form>
+<p class="auth-switch">Pas de compte ? <a href="{{ url_for('auth.register') }}">Créer un compte</a></p></section></div></main>{% endblock %}

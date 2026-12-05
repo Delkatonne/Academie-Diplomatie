@@ -70,5 +70,15 @@ class Config:
     CONTACT_WHATSAPP = os.getenv("CONTACT_WHATSAPP", "").strip()  # format international : +229...
     CONTACT_ADDRESS = os.getenv("CONTACT_ADDRESS", "").strip()
 
+    # Adresse publique du site, utilisée dans les liens des e-mails (ex. https://academie-diplomatie.onrender.com).
+    SITE_URL = os.getenv("SITE_URL", "").strip().rstrip("/")
+
+    # E-mails envoyés avec l'API Brevo (HTTPS : fonctionne sur l'offre gratuite de Render,
+    # qui bloque le SMTP). Si BREVO_API_KEY est vide, aucun e-mail n'est envoyé.
+    BREVO_API_KEY = os.getenv("BREVO_API_KEY", "").strip()
+    MAIL_SENDER_EMAIL = os.getenv("MAIL_SENDER_EMAIL", "").strip()   # expéditeur validé dans Brevo
+    MAIL_SENDER_NAME = os.getenv("MAIL_SENDER_NAME", "Académie de Diplomatie").strip()
+    PASSWORD_RESET_MAX_AGE = int(os.getenv("PASSWORD_RESET_MAX_AGE", "3600"))  # validité du lien, en secondes
+
     # Le jeton CSRF expire avec la session (évite les erreurs sur une page restée ouverte)
     WTF_CSRF_TIME_LIMIT = None

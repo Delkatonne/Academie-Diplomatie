@@ -85,3 +85,28 @@ class LoginForm(FlaskForm):
         validators=[DataRequired("Veuillez saisir votre mot de passe.")],
     )
     remember = BooleanField("Se souvenir de moi")
+
+
+class ForgotPasswordForm(FlaskForm):
+    email = StringField(
+        "Adresse e-mail",
+        filters=[_clean_email],
+        validators=[DataRequired("Veuillez saisir votre adresse e-mail."), Email("Adresse e-mail invalide."), Length(max=255)],
+    )
+
+
+class ResetPasswordForm(FlaskForm):
+    password = PasswordField(
+        "Nouveau mot de passe",
+        validators=[
+            DataRequired("Choisissez un nouveau mot de passe."),
+            Length(min=8, max=128, message="Le mot de passe doit contenir au moins 8 caractères."),
+        ],
+    )
+    password_confirm = PasswordField(
+        "Confirmer le mot de passe",
+        validators=[
+            DataRequired("Confirmez le mot de passe."),
+            EqualTo("password", message="Les deux mots de passe ne correspondent pas."),
+        ],
+    )

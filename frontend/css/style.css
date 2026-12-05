@@ -85,3 +85,5 @@
 .footer-col a:hover{color:var(--teal)}
 .stat-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 @media(max-width:850px){.about-split,.contact-grid,.footer-grid{grid-template-columns:1fr}.page-hero{padding:45px 6% 35px}}
+.forgot-link{margin:4px 0 14px;font-size:13px}
+.forgot-link a{color:var(--teal);font-weight:700}
